@@ -24,39 +24,29 @@ from pathlib import Path
 from statistics import mean, stdev
 from typing import Dict, List, Optional, Set, Tuple
 
-# 19 canonical equipment categories across 4 emergency readiness domains
-# (FERRAT, MERRAT, OSSERAT, SERRAT)
-EQUIPMENT_CATALOG: Dict[str, List[str]] = {
-    "FERRAT": [
-        "Fixed Fire Pump",
-        "Portable Fire Pump",
-        "Fire Emergency Vehicle",
-        "Fire Waterline System",
-        "Fire Water Supply",
-        "Foam Agent Stock",
-        "Fixed Foam System",
-        "Semi Fixed Foam System",
-        "Water Foam Monitor",
-        "Large Diameter Hose",
-        "Sprinkler Drencher Facilities",
-        "Fire Gas Detector",
-        "Wheeled Fire Extinguisher",
-        "Fire Suppression System",
-        "Specific Fire Equipment Installation",
-    ],
-    "MERRAT": [
-        "Emergency Response Team Competency",
-    ],
-    "OSSERAT": [
-        "External Agency Cooperation",
-    ],
-    "SERRAT": [
-        "Security Facilities",
-        "CCTV",
-    ],
-}
-
-ALL_EQUIPMENT: List[str] = [eq for eqs in EQUIPMENT_CATALOG.values() for eq in eqs]
+# 19 canonical emergency response asset categories (general FEMOS catalog;
+# no domain-level split into FERRAT/MERRAT/OSSERAT/SERRAT is assumed)
+ALL_EQUIPMENT: List[str] = [
+    "Fixed Fire Pump",
+    "Portable Fire Pump",
+    "Fire Emergency Vehicle",
+    "Fire Waterline System",
+    "Fire Water Supply",
+    "Foam Agent Stock",
+    "Fixed Foam System",
+    "Semi Fixed Foam System",
+    "Water Foam Monitor",
+    "Large Diameter Hose",
+    "Sprinkler Drencher Facilities",
+    "Fire Gas Detector",
+    "Wheeled Fire Extinguisher",
+    "Fire Suppression System",
+    "Specific Fire Equipment Installation",
+    "Emergency Response Team Competency",
+    "External Agency Cooperation",
+    "Security Facilities",
+    "CCTV",
+]
 assert len(ALL_EQUIPMENT) == 19
 
 # Explicit synonym map used by light normalization (S2 & S3)
@@ -200,9 +190,11 @@ def build_locations(n_locations: int = 160, n_hyphen_pairs: int = 25) -> List[st
     that are distinct under light normalization but collide when hyphens are stripped.
     """
     locs: List[str] = []
+    # 25 pairs = 50 locations
     pair_idx = 0
     a = 1
     while pair_idx < n_hyphen_pairs:
+        # e.g., LOC-1-23 vs LOC-12-3 (concatenation "123" is identical!)
         d1 = (a % 9) + 1
         d2 = ((a // 9) % 9) + 1
         d3 = ((a * 3 + 2) % 9) + 1
@@ -214,6 +206,7 @@ def build_locations(n_locations: int = 160, n_hyphen_pairs: int = 25) -> List[st
             pair_idx += 1
         a += 1
 
+    # Remaining 110 standard hierarchical location codes
     k = 1
     while len(locs) < n_locations:
         reg = ((k - 1) // 20) + 1
@@ -235,7 +228,7 @@ def generate_batch(
     """
     Generate one synthetic wide-to-long unpivoted import batch.
     - 160 locations, each assigned active equipment types from the 19-category catalog
-      (6 to 10 categories per location, mean ~8.0 -> ~1,278 valid unique entities).
+      (6 to 10 categories per location, mean ~8.15 -> ~1,305 valid unique entities).
     - 10% duplicate rows (1/3 exact, 2/3 variations where 15% of variations are unmapped typos).
     - Exactly 6% of ALL rows contain non-standard field values in the quantity column.
     """
@@ -244,6 +237,7 @@ def generate_batch(
 
     base_rows: List[ImportRow] = []
     for loc in locations:
+        # Select 6 to 10 active equipment categories from the 19-category catalog
         k_eq = rng.randint(6, 10)
         chosen = rng.sample(ALL_EQUIPMENT, k_eq)
         for eq in chosen:
@@ -267,6 +261,7 @@ def generate_batch(
 
     dup_rows: List[ImportRow] = []
     for idx, src in enumerate(dup_sources):
+        # 1/3 identical, 2/3 lexical/typo variation
         if idx % 3 == 0:
             raw_loc, raw_eq = src.raw_loc_code, src.raw_equipment
             dkind = "exact"
@@ -294,6 +289,7 @@ def generate_batch(
     all_rows = base_rows + dup_rows
     rng.shuffle(all_rows)
 
+    # Inject non-standard values into EXACTLY 6% of ALL rows (consistent with Table 1)
     n_anom = round(len(all_rows) * anomaly_rate)
     anom_indices = rng.sample(range(len(all_rows)), n_anom)
     for idx in anom_indices:
@@ -321,10 +317,13 @@ def evaluate_config(rows: List[ImportRow], key_strategy: str, anomaly_mode: str)
     total_anomalies = sum(1 for r in rows if r.is_anomalous)
 
     for r in rows:
+        # Step 1: Anomaly handling (migration / ingestion gate)
         numeric_ok = is_valid_numeric(r.raw_quantity)
         if not numeric_ok and anomaly_mode == "Ketat":
+            # Row rejected due to strict numeric schema
             continue
 
+        # Step 2: Backend composite key check on (LokasiId, EquipmentType)
         if key_strategy == "S0":
             key: Optional[Tuple[str, str]] = None
         elif key_strategy == "S1":
@@ -341,11 +340,13 @@ def evaluate_config(rows: List[ImportRow], key_strategy: str, anomaly_mode: str)
                 continue
             seen_keys.add(key)
 
+        # Row accepted into dbo.AssetsFEMOS
         stored_entities.add(r.true_entity_id)
         stored_entity_counts[r.true_entity_id] = stored_entity_counts.get(r.true_entity_id, 0) + 1
         if r.is_anomalous:
             stored_anomalies += 1
 
+    # Duplicate rows stored = extra rows beyond 1 per stored true entity
     dups_stored = sum(max(0, c - 1) for c in stored_entity_counts.values())
     dup_filtered_pct = (1.0 - dups_stored / total_dups) * 100.0 if total_dups > 0 else 100.0
     lost_entities = len(valid_entities - stored_entities)
@@ -402,17 +403,18 @@ def main() -> None:
             agg[(strat, mode)].append(res)
             per_seed_rows.append({"seed": seed, "strategy": strat, "mode": mode, **res})
 
+    # Write per-seed CSV
     csv_path = out_dir / "results_per_seed.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(per_seed_rows[0].keys()))
         writer.writeheader()
         writer.writerows(per_seed_rows)
 
+    # Summarize mean +/- SD across 30 seeds
     summary = {
         "parameters": {
             "n_locations": 160,
             "n_hyphen_collision_pairs": 25,
-            "n_domains": 4,
             "n_equipment_categories": len(ALL_EQUIPMENT),
             "equipment_per_location_range": [6, 10],
             "duplicate_rate_of_valid_entities": 0.10,
@@ -457,6 +459,7 @@ def main() -> None:
     json_path = out_dir / "results_summary.json"
     json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
+    # Print clean summary table to stdout
     ba = summary["batch_averages"]
     print(
         f"Batch avg (30 seeds): {ba['n_rows_mean']:.1f}±{ba['n_rows_sd']:.1f} rows | "
