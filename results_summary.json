@@ -2,7 +2,6 @@
   "parameters": {
     "n_locations": 160,
     "n_hyphen_collision_pairs": 25,
-    "n_domains": 4,
     "n_equipment_categories": 19,
     "equipment_per_location_range": [
       6,
