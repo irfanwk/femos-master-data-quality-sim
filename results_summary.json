@@ -1,0 +1,143 @@
+{
+  "parameters": {
+    "n_locations": 160,
+    "n_hyphen_collision_pairs": 25,
+    "n_domains": 4,
+    "n_equipment_categories": 19,
+    "equipment_per_location_range": [
+      6,
+      10
+    ],
+    "duplicate_rate_of_valid_entities": 0.1,
+    "duplicate_exact_share": "1/3",
+    "duplicate_variation_share": "2/3",
+    "unmapped_typo_share_of_variations": 0.15,
+    "anomaly_rate_of_all_rows": 0.06,
+    "n_seeds": 30,
+    "seeds": "1..30"
+  },
+  "batch_averages": {
+    "n_rows_mean": 1405.43,
+    "n_rows_sd": 18.14,
+    "n_valid_entities_mean": 1277.67,
+    "n_valid_entities_sd": 16.48,
+    "n_dups_mean": 127.77,
+    "n_dups_sd": 1.68,
+    "n_anomalies_mean": 84.3,
+    "n_anomalies_sd": 1.09
+  },
+  "results": [
+    {
+      "strategy": "S0",
+      "mode": "Ketat",
+      "dups_stored_mean": 113.37,
+      "dups_stored_sd": 3.81,
+      "dup_filtered_pct_mean": 11.27,
+      "dup_filtered_pct_sd": 2.8,
+      "lost_entities_mean": 69.9,
+      "lost_entities_sd": 3.62,
+      "lost_entities_pct_mean": 5.47,
+      "lost_entities_pct_sd": 0.28,
+      "anom_retained_pct_mean": 0.0,
+      "anom_retained_pct_sd": 0.0
+    },
+    {
+      "strategy": "S0",
+      "mode": "Catatan",
+      "dups_stored_mean": 127.77,
+      "dups_stored_sd": 1.68,
+      "dup_filtered_pct_mean": 0.0,
+      "dup_filtered_pct_sd": 0.0,
+      "lost_entities_mean": 0.0,
+      "lost_entities_sd": 0.0,
+      "lost_entities_pct_mean": 0.0,
+      "lost_entities_pct_sd": 0.0,
+      "anom_retained_pct_mean": 100.0,
+      "anom_retained_pct_sd": 0.0
+    },
+    {
+      "strategy": "S1",
+      "mode": "Ketat",
+      "dups_stored_mean": 74.23,
+      "dups_stored_sd": 3.34,
+      "dup_filtered_pct_mean": 41.9,
+      "dup_filtered_pct_sd": 2.53,
+      "lost_entities_mean": 69.9,
+      "lost_entities_sd": 3.62,
+      "lost_entities_pct_mean": 5.47,
+      "lost_entities_pct_sd": 0.28,
+      "anom_retained_pct_mean": 0.0,
+      "anom_retained_pct_sd": 0.0
+    },
+    {
+      "strategy": "S1",
+      "mode": "Catatan",
+      "dups_stored_mean": 84.27,
+      "dups_stored_sd": 1.36,
+      "dup_filtered_pct_mean": 34.05,
+      "dup_filtered_pct_sd": 0.59,
+      "lost_entities_mean": 0.0,
+      "lost_entities_sd": 0.0,
+      "lost_entities_pct_mean": 0.0,
+      "lost_entities_pct_sd": 0.0,
+      "anom_retained_pct_mean": 97.43,
+      "anom_retained_pct_sd": 1.64
+    },
+    {
+      "strategy": "S2",
+      "mode": "Ketat",
+      "dups_stored_mean": 11.17,
+      "dups_stored_sd": 2.94,
+      "dup_filtered_pct_mean": 91.26,
+      "dup_filtered_pct_sd": 2.26,
+      "lost_entities_mean": 69.9,
+      "lost_entities_sd": 3.62,
+      "lost_entities_pct_mean": 5.47,
+      "lost_entities_pct_sd": 0.28,
+      "anom_retained_pct_mean": 0.0,
+      "anom_retained_pct_sd": 0.0
+    },
+    {
+      "strategy": "S2",
+      "mode": "Catatan",
+      "dups_stored_mean": 13.1,
+      "dups_stored_sd": 2.59,
+      "dup_filtered_pct_mean": 89.75,
+      "dup_filtered_pct_sd": 2.01,
+      "lost_entities_mean": 0.0,
+      "lost_entities_sd": 0.0,
+      "lost_entities_pct_mean": 0.0,
+      "lost_entities_pct_sd": 0.0,
+      "anom_retained_pct_mean": 92.42,
+      "anom_retained_pct_sd": 2.8
+    },
+    {
+      "strategy": "S3",
+      "mode": "Ketat",
+      "dups_stored_mean": 10.37,
+      "dups_stored_sd": 2.88,
+      "dup_filtered_pct_mean": 91.89,
+      "dup_filtered_pct_sd": 2.23,
+      "lost_entities_mean": 145.4,
+      "lost_entities_sd": 7.92,
+      "lost_entities_pct_mean": 11.38,
+      "lost_entities_pct_sd": 0.56,
+      "anom_retained_pct_mean": 0.0,
+      "anom_retained_pct_sd": 0.0
+    },
+    {
+      "strategy": "S3",
+      "mode": "Catatan",
+      "dups_stored_mean": 12.23,
+      "dups_stored_sd": 2.73,
+      "dup_filtered_pct_mean": 90.43,
+      "dup_filtered_pct_sd": 2.12,
+      "lost_entities_mean": 84.23,
+      "lost_entities_sd": 7.45,
+      "lost_entities_pct_mean": 6.59,
+      "lost_entities_pct_sd": 0.55,
+      "anom_retained_pct_mean": 86.88,
+      "anom_retained_pct_sd": 3.62
+    }
+  ]
+}
