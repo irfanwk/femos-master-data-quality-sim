@@ -228,7 +228,7 @@ def generate_batch(
     """
     Generate one synthetic wide-to-long unpivoted import batch.
     - 160 locations, each assigned active equipment types from the 19-category catalog
-      (6 to 10 categories per location, mean ~8.15 -> ~1,305 valid unique entities).
+      (6 to 10 categories per location, mean 8.0 -> ~1,280 valid unique entities).
     - 10% duplicate rows (1/3 exact, 2/3 variations where 15% of variations are unmapped typos).
     - Exactly 6% of ALL rows contain non-standard field values in the quantity column.
     """
@@ -340,7 +340,7 @@ def evaluate_config(rows: List[ImportRow], key_strategy: str, anomaly_mode: str)
                 continue
             seen_keys.add(key)
 
-        # Row accepted into dbo.AssetsFEMOS
+        # Row accepted into master asset table
         stored_entities.add(r.true_entity_id)
         stored_entity_counts[r.true_entity_id] = stored_entity_counts.get(r.true_entity_id, 0) + 1
         if r.is_anomalous:
